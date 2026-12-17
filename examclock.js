@@ -30,6 +30,9 @@
     //
     const dark_red = "#d00000";
 
+    // used for the current time and elapsed time
+    const dark_grey = "#444444";
+
     //
     // a plain sans-serif font is easier to read from far away, and on
     // projectors, than the browser's default serif font; keep it the same
@@ -598,7 +601,7 @@
         //
         const big_msg = {
             msg: "",
-            y: 175,
+            y: 190,
             font: font(90),
             color: "blue",
         };
@@ -736,13 +739,13 @@
 
             //
             // draw the time remaining, current time, elapsed time, and
-            // start/end time labels
+            // start/end time labels; the current time goes above the time
+            // remaining (and below the reminder messages), and the elapsed
+            // time goes below it; both are grey so they don't compete with it
             //
+            label.center(currentTimeString(true), 93, font(22), dark_grey);
             label.center(big_msg.msg, big_msg.y, big_msg.font, big_msg.color);
-            label.center(currentTimeString(true), 210, font(30));
-            // smaller and greyer than the rest, so it doesn't compete with
-            // the time remaining
-            label.center(elapsedString(exam.elapsedMinutes()), 243, font(22), "#444444");
+            label.center(elapsedString(exam.elapsedMinutes()), 230, font(22), dark_grey);
             bar.start_msg.render();
             bar.end_msg.render();
 
