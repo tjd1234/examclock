@@ -91,6 +91,18 @@
     };
 
     //
+    // time since the start, e.g. "45 min elapsed", "1 hr elapsed", or
+    // "2 hrs 5 min elapsed"
+    //
+    const elapsedString = (minutes) => {
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        if (hours === 0) return `${mins} min elapsed`;
+        const hrs = hours === 1 ? "hr" : "hrs";
+        return mins === 0 ? `${hours} ${hrs} elapsed` : `${hours} ${hrs} ${mins} min elapsed`;
+    };
+
+    //
     // keep the screen from dimming or sleeping while the clock is running
     //
     const keepScreenAwake = () => {
@@ -137,6 +149,11 @@
                 millis() { return end.getTime() - Date.now(); },
                 seconds() { return Math.ceil(this.millis() / 1000); },
                 minutes() { return Math.ceil(this.seconds() / 60); },
+            },
+            // whole minutes since the start; stops when the exam ends
+            elapsedMinutes() {
+                const millis = Math.min(Date.now(), end.getTime()) - start.getTime();
+                return Math.max(0, Math.floor(millis / mins_to_millis(1)));
             },
             going() { return !this.finished(); },
             finished() { return this.remaining.millis() <= 0; },
@@ -718,10 +735,14 @@
             }
 
             //
-            // draw the time remaining, current time, and start/end time labels
+            // draw the time remaining, current time, elapsed time, and
+            // start/end time labels
             //
             label.center(big_msg.msg, big_msg.y, big_msg.font, big_msg.color);
             label.center(currentTimeString(true), 210, font(30));
+            // smaller and greyer than the rest, so it doesn't compete with
+            // the time remaining
+            label.center(elapsedString(exam.elapsedMinutes()), 243, font(22), "#444444");
             bar.start_msg.render();
             bar.end_msg.render();
 
@@ -742,6 +763,7 @@
             // calculate and display the % completed
             const pct = constrained_map(millis_left, exam.duration.millis, 0, 0, 100);
             const pct_msg = Math.floor(pct) + "% done";
+            context.font = font(25);  // label.put's default, so the width is right
             const pct_msg_width = context.measureText(pct_msg).width;
             label.put(pct_msg, constrain(w, bar.x, view.width - (pct_msg_width + 3)), bar.y + 75);
 
