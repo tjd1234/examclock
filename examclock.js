@@ -11,8 +11,15 @@
     // includes endpoints: both lo and hi could be returned
     const randIntBetween = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1) + lo);
 
-    // return a random element of an array
-    const randChoice = (arr) => arr[randIntBetween(0, arr.length - 1)];
+    // return a shuffled copy of an array (Fisher-Yates)
+    const shuffled = (arr) => {
+        const result = [...arr];
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = randIntBetween(0, i);
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+    };
 
     //
     // yellow is a nice color
@@ -490,9 +497,30 @@
         reminders_input.value = storage.get(reminders_key) ?? default_reminders.join("\n");
         let reminders = parseReminders(reminders_input.value);
 
+        //
+        // reminders are shown in a shuffled order, so each one is shown once
+        // before any is repeated; they're reshuffled when they run out, or
+        // when they're edited
+        //
+        let upcoming_reminders = [];
+        let last_reminder = null;
+
+        const nextReminder = () => {
+            if (upcoming_reminders.length === 0) {
+                upcoming_reminders = shuffled(reminders);
+                // don't start with the message that was just shown
+                if (upcoming_reminders[0] === last_reminder) {
+                    upcoming_reminders.push(upcoming_reminders.shift());
+                }
+            }
+            last_reminder = upcoming_reminders.shift();
+            return last_reminder;
+        };
+
         reminders_input.addEventListener("input", () => {
             storage.set(reminders_key, reminders_input.value);
             reminders = parseReminders(reminders_input.value);
+            upcoming_reminders = [];
         });
 
         document.getElementById("defaultremindersbutton").onclick = () => {
@@ -680,7 +708,7 @@
                         if (t > this.hide_time && reminders.length > 0) {
                             this.state = "descending";
                             this.last_change = now;
-                            this.msg = randChoice(reminders);
+                            this.msg = nextReminder();
                         }
                         break;
                     case "descending":
