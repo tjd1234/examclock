@@ -736,6 +736,28 @@
             msg: "<msg>",
         };
 
+        //
+        // the current time, e.g. "9:28pm", centered at height y; its colon
+        // blinks (shown on even seconds, hidden on odd ones) as a heartbeat,
+        // so it's clear the clock is running and not frozen
+        //
+        const drawCurrentTime = (y, time_font, color) => {
+            const msg = currentTimeString();
+            const colon = msg.indexOf(":");
+            const before = msg.slice(0, colon);
+            const after = msg.slice(colon + 1);
+            context.font = time_font;
+            context.fillStyle = color;
+            // the text is always placed as if the colon were there, so it
+            // doesn't move when the colon is hidden
+            const x = (view.width - context.measureText(msg).width) / 2;
+            const colon_x = x + context.measureText(before).width;
+            const after_x = x + context.measureText(before + ":").width;
+            context.fillText(before, x, y);
+            if (Math.floor(Date.now() / 1000) % 2 === 0) context.fillText(":", colon_x, y);
+            context.fillText(after, after_x, y);
+        };
+
         const animationLoop = () => {
             background(yellow);
 
@@ -771,7 +793,7 @@
             // remaining (and below the reminder messages), and the elapsed
             // time goes below it; both are grey so they don't compete with it
             //
-            label.center(currentTimeString(), 93, font(22), dark_grey);
+            drawCurrentTime(93, font(22), dark_grey);
             label.center(big_msg.msg, big_msg.y, big_msg.font, big_msg.color);
             label.center(elapsedString(exam.elapsedMinutes()), 230, font(22), dark_grey);
             bar.start_msg.render();
