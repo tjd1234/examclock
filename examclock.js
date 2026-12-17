@@ -743,7 +743,7 @@
             // remaining (and below the reminder messages), and the elapsed
             // time goes below it; both are grey so they don't compete with it
             //
-            label.center(currentTimeString(true), 93, font(22), dark_grey);
+            label.center(currentTimeString(), 93, font(22), dark_grey);
             label.center(big_msg.msg, big_msg.y, big_msg.font, big_msg.color);
             label.center(elapsedString(exam.elapsedMinutes()), 230, font(22), dark_grey);
             bar.start_msg.render();
